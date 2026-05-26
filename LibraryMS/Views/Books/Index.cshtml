@@ -1,0 +1,119 @@
+@model BooksIndexViewModel
+@{
+    ViewData["Title"] = "Books";
+    var placeholderCover = "/uploads/books/placeholder-book.svg";
+    
+    // Helper function to determine sort indicator and toggle direction
+    string GetSortLink(string column)
+    {
+        var newOrder = (Model.SortBy.ToLower() == column && Model.Order.ToLower() == "asc") ? "desc" : "asc";
+        return Url.Action("Index", new { sortBy = column, order = newOrder, search = Model.Search, page = 1 });
+    }
+    
+    string GetSortIndicator(string column)
+    {
+        if (Model.SortBy.ToLower() != column)
+            return "";
+        return Model.Order.ToLower() == "asc" ? "▲" : "▼";
+    }
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="mb-0">Books</h3>
+    @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Book</a>
+    }
+</div>
+
+<form method="get" class="card p-3 border-0 shadow-sm mb-3" id="searchForm">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-10" style="position: relative;">
+            <label class="form-label">Search by title, author, ISBN, or genre</label>
+            <input type="text" id="search" name="search" value="@Model.Search" class="form-control" placeholder="Search books..." autocomplete="off" />
+            <!-- Search suggestions dropdown (populated by JavaScript) -->
+            <div id="searchSuggestions" class="search-dropdown">
+                <!-- Suggestions will be inserted here -->
+            </div>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </div>
+    </div>
+</form>
+
+<!-- Sort Header Row -->
+<div class="row mb-2 d-none d-md-flex">
+    <div class="col-md-6 col-xl-3">
+        <a href="@GetSortLink("title")" class="sortable-header">Title @GetSortIndicator("title")</a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="@GetSortLink("author")" class="sortable-header">Author @GetSortIndicator("author")</a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="@GetSortLink("genre")" class="sortable-header">Genre @GetSortIndicator("genre")</a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <span class="sortable-header" style="cursor: default;">Availability</span>
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var book in Model.Books)
+    {
+        <div class="col-md-6 col-xl-3">
+            <div class="book-card h-100">
+                <div class="book-cover">
+                    @if (!string.IsNullOrWhiteSpace(book.CoverImageUrl))
+                    {
+                        <img src="@book.CoverImageUrl" alt="@book.Title" class="img-fluid" />
+                    }
+                    else
+                    {
+                        <img src="@placeholderCover" alt="Placeholder cover" class="img-fluid" />
+                    }
+                </div>
+                <div class="p-3">
+                    <h6 class="mb-1 text-truncate">@book.Title</h6>
+                    <p class="text-muted mb-2">@book.Author</p>
+                    <div class="rating-summary mb-2">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(i <= Math.Round(book.AverageRating, MidpointRounding.AwayFromZero) ? "bi-star-fill" : "bi-star") text-warning"></i>
+                        }
+                        <small class="text-muted ms-1">@(book.RatingCount > 0 ? $"{book.AverageRating:F1} ({book.RatingCount})" : "No ratings yet")</small>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <small class="text-muted">@book.Genre</small>
+                        <small class="@(book.AvailableCopies > 0 ? "text-success" : "text-danger")">@book.AvailableCopies / @book.TotalCopies</small>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary">View</a>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@book.Id" method="post" class="d-inline delete-form">
+                                @Html.AntiForgeryToken()
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete" data-delete-text="Delete @book.Title?">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-sortBy="@Model.SortBy" asp-route-order="@Model.Order" asp-route-page="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

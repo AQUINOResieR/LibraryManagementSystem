@@ -1,0 +1,12 @@
+@model BorrowRequestViewModel
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-2">Borrow Request</h5>
+        <p class="text-muted mb-3">Request <strong>@Model.BookTitle</strong> by @Model.BookAuthor</p>
+        <form asp-controller="Books" asp-action="RequestBorrow" asp-route-id="@Model.BookId" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+        </form>
+    </div>
+</div>

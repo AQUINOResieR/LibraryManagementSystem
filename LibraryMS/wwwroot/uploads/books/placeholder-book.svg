@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-labelledby="title desc">
+  <title id="title">Book placeholder</title>
+  <desc id="desc">A neutral placeholder for missing book cover images.</desc>
+  <rect width="600" height="800" rx="28" fill="#F4F6F9"/>
+  <rect x="70" y="70" width="460" height="660" rx="24" fill="#FFFFFF" stroke="#D7DFEB" stroke-width="4"/>
+  <rect x="120" y="130" width="220" height="28" rx="14" fill="#D7DFEB"/>
+  <rect x="120" y="180" width="330" height="18" rx="9" fill="#E4EAF2"/>
+  <rect x="120" y="212" width="290" height="18" rx="9" fill="#E4EAF2"/>
+  <rect x="120" y="244" width="310" height="18" rx="9" fill="#E4EAF2"/>
+  <circle cx="300" cy="470" r="110" fill="#EAF1FA"/>
+  <path d="M300 400c-48 0-86 38-86 86 0 48 38 86 86 86 48 0 86-38 86-86 0-48-38-86-86-86zm0 30c31 0 56 25 56 56s-25 56-56 56-56-25-56-56 25-56 56-56z" fill="#3D8BCD"/>
+  <path d="M274 470l20 20 42-46" fill="none" stroke="#1B2A4A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

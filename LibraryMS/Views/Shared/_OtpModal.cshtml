@@ -1,0 +1,308 @@
+<div id="otpModalOverlay" class="otp-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="otpModalTitle" aria-describedby="otpModalSubtitle" hidden>
+    <div class="otp-modal-card" id="otpModalCard">
+        <h2 id="otpModalTitle" class="otp-modal-title">2-Step Verification</h2>
+        <p id="otpModalSubtitle" class="otp-modal-subtitle">Your verification code is shown below. Enter it before the timer runs out.</p>
+
+        <div class="otp-display-box" id="otpDisplayCode">000000</div>
+
+        <div class="otp-timer" id="otpTimerText">Code expires in: 0:60</div>
+        <div class="otp-status" id="otpStatusText" hidden></div>
+
+        <div class="otp-input-wrap">
+            <label for="otpInput" class="otp-input-label">Enter code</label>
+            <input id="otpInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" />
+        </div>
+
+        <div class="otp-error" id="otpErrorText" hidden></div>
+
+        <div class="otp-actions">
+            <button id="otpVerifyButton" type="button" class="otp-btn otp-btn-verify">Verify</button>
+            <button id="otpResendButton" type="button" class="otp-btn otp-btn-resend">Resend Code</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .otp-modal-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1100;
+        padding: 1.25rem;
+    }
+
+    .otp-modal-card {
+        width: min(440px, 96vw);
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+        padding: 1.5rem;
+    }
+
+    .otp-modal-title {
+        margin: 0;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #182230;
+    }
+
+    .otp-modal-subtitle {
+        margin: 0.75rem 0 1rem;
+        text-align: center;
+        color: #475467;
+        font-size: 0.95rem;
+    }
+
+    .otp-display-box {
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        text-align: center;
+        padding: 0.9rem;
+        font-size: 2rem;
+        letter-spacing: 0.5rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .otp-timer {
+        margin-top: 0.85rem;
+        text-align: center;
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+
+    .otp-status {
+        margin-top: 0.5rem;
+        text-align: center;
+        color: #b42318;
+        font-weight: 600;
+    }
+
+    .otp-input-wrap {
+        margin-top: 1rem;
+    }
+
+    .otp-input-label {
+        display: block;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #344054;
+        margin-bottom: 0.35rem;
+    }
+
+    .otp-input {
+        width: 100%;
+        text-align: center;
+        font-size: 1.2rem;
+        letter-spacing: 0.25rem;
+        border: 1px solid #d0d5dd;
+        border-radius: 10px;
+        padding: 0.65rem 0.75rem;
+    }
+
+    .otp-input:focus {
+        border-color: #2563eb;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .otp-error {
+        margin-top: 0.7rem;
+        color: #b42318;
+        text-align: center;
+        font-size: 0.92rem;
+    }
+
+    .otp-actions {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.6rem;
+    }
+
+    .otp-btn {
+        flex: 1;
+        border: none;
+        border-radius: 10px;
+        padding: 0.72rem 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .otp-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .otp-btn-verify {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .otp-btn-resend {
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+    }
+
+    @@media (max-width: 480px) {
+        .otp-display-box {
+            font-size: 1.65rem;
+            letter-spacing: 0.35rem;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        if (window.LibraryOtpModal) {
+            return;
+        }
+
+        var overlay = document.getElementById('otpModalOverlay');
+        var displayCode = document.getElementById('otpDisplayCode');
+        var timerText = document.getElementById('otpTimerText');
+        var statusText = document.getElementById('otpStatusText');
+        var errorText = document.getElementById('otpErrorText');
+        var otpInput = document.getElementById('otpInput');
+        var verifyButton = document.getElementById('otpVerifyButton');
+        var resendButton = document.getElementById('otpResendButton');
+
+        var timerHandle = null;
+        var secondsRemaining = 0;
+        var handlers = { onVerify: null, onResend: null };
+
+        function setError(message) {
+            if (!message) {
+                errorText.hidden = true;
+                errorText.textContent = '';
+                return;
+            }
+
+            errorText.hidden = false;
+            errorText.textContent = message;
+        }
+
+        function setStatus(message) {
+            if (!message) {
+                statusText.hidden = true;
+                statusText.textContent = '';
+                return;
+            }
+
+            statusText.hidden = false;
+            statusText.textContent = message;
+        }
+
+        function formatCountdown(totalSeconds) {
+            var safeSeconds = Math.max(0, totalSeconds);
+            return 'Code expires in: 0:' + String(safeSeconds).padStart(2, '0');
+        }
+
+        function onExpired() {
+            verifyButton.disabled = true;
+            setStatus('Code expired. Click Resend.');
+            // Expiry is also enforced server-side.
+            setError('');
+        }
+
+        function startTimer(initialSeconds) {
+            if (timerHandle) {
+                clearInterval(timerHandle);
+                timerHandle = null;
+            }
+
+            secondsRemaining = Math.max(0, initialSeconds || 60);
+            timerText.textContent = formatCountdown(secondsRemaining);
+            verifyButton.disabled = secondsRemaining <= 0;
+
+            if (secondsRemaining <= 0) {
+                onExpired();
+                return;
+            }
+
+            timerHandle = setInterval(function () {
+                secondsRemaining -= 1;
+                timerText.textContent = formatCountdown(secondsRemaining);
+
+                if (secondsRemaining <= 0) {
+                    clearInterval(timerHandle);
+                    timerHandle = null;
+                    onExpired();
+                }
+            }, 1000);
+        }
+
+        function open(options) {
+            handlers.onVerify = options && options.onVerify ? options.onVerify : null;
+            handlers.onResend = options && options.onResend ? options.onResend : null;
+
+            displayCode.textContent = options && options.otpCode ? options.otpCode : '000000';
+            setError('');
+            setStatus('');
+
+            overlay.hidden = false;
+            otpInput.value = '';
+            otpInput.focus();
+            startTimer(options && options.expiresInSeconds ? options.expiresInSeconds : 60);
+        }
+
+        function close() {
+            if (timerHandle) {
+                clearInterval(timerHandle);
+                timerHandle = null;
+            }
+
+            overlay.hidden = true;
+            setError('');
+            setStatus('');
+            otpInput.value = '';
+        }
+
+        function updateCode(otpCode, expiresInSeconds) {
+            displayCode.textContent = otpCode || '000000';
+            setError('');
+            setStatus('');
+            verifyButton.disabled = false;
+            startTimer(expiresInSeconds || 60);
+            otpInput.value = '';
+            otpInput.focus();
+        }
+
+        verifyButton.addEventListener('click', function () {
+            if (verifyButton.disabled || !handlers.onVerify) {
+                return;
+            }
+
+            setError('');
+            handlers.onVerify(otpInput.value || '');
+        });
+
+        resendButton.addEventListener('click', function () {
+            if (!handlers.onResend) {
+                return;
+            }
+
+            setError('');
+            handlers.onResend();
+        });
+
+        otpInput.addEventListener('input', function () {
+            var digits = (otpInput.value || '').replace(/\D/g, '').slice(0, 6);
+            otpInput.value = digits;
+        });
+
+        window.LibraryOtpModal = {
+            open: open,
+            close: close,
+            updateCode: updateCode,
+            setError: setError,
+            setStatus: setStatus,
+            disableVerify: function (disabled) { verifyButton.disabled = !!disabled; }
+        };
+    })();
+</script>

@@ -1,0 +1,62 @@
+@model Verify2FaViewModel
+@{
+    ViewData["Title"] = "Verify Two-Factor";
+}
+
+<div class="auth-card">
+    <h3 class="mb-2">Two-Factor Verification</h3>
+    <p class="text-muted">Enter your 6-digit authenticator code, or use a recovery code.</p>
+
+    <form asp-action="Verify2FA" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+        <input type="hidden" name="rememberMe" value="@ViewData["RememberMe"]" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="UseRecoveryCode" class="form-check-input" id="useRecoverySwitch" />
+            <label asp-for="UseRecoveryCode" class="form-check-label"></label>
+        </div>
+
+        <div id="totpBox">
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="RememberMachine" class="form-check-input" />
+                <label asp-for="RememberMachine" class="form-check-label"></label>
+            </div>
+        </div>
+
+        <div id="recoveryBox" class="d-none">
+            <div class="mb-3">
+                <label asp-for="RecoveryCode" class="form-label"></label>
+                <input asp-for="RecoveryCode" class="form-control" autocomplete="off" />
+                <span asp-validation-for="RecoveryCode" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Verify</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+    <script>
+        const toggle = document.getElementById('useRecoverySwitch');
+        const totpBox = document.getElementById('totpBox');
+        const recoveryBox = document.getElementById('recoveryBox');
+        function syncMode() {
+            if (toggle.checked) {
+                totpBox.classList.add('d-none');
+                recoveryBox.classList.remove('d-none');
+            } else {
+                totpBox.classList.remove('d-none');
+                recoveryBox.classList.add('d-none');
+            }
+        }
+        toggle.addEventListener('change', syncMode);
+        syncMode();
+    </script>
+}

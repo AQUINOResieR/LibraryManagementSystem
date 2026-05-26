@@ -1,0 +1,35 @@
+@model SecuritySettingsViewModel
+@{
+    ViewData["Title"] = "Security Settings";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <h4 class="mb-3">Security Settings</h4>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-4">Two-factor authentication</dt>
+            <dd class="col-sm-8">@(Model.IsTwoFactorEnabled ? "Enabled" : "Disabled")</dd>
+
+            <dt class="col-sm-4">Recovery codes remaining</dt>
+            <dd class="col-sm-8">@Model.RecoveryCodesCount</dd>
+        </dl>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="ManageProfile" class="btn btn-primary">Manage Profile</a>
+            <a asp-action="ChangePassword" class="btn btn-outline-secondary">Change Password</a>
+            @if (!Model.IsTwoFactorEnabled)
+            {
+                <a asp-action="Enable2FA" class="btn btn-primary">Enable 2FA</a>
+            }
+            else
+            {
+                <a asp-action="Enable2FA" class="btn btn-outline-primary">Reconfigure Authenticator</a>
+                <form asp-action="RegenerateRecoveryCodes" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger">Regenerate Recovery Codes</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+@model BorrowsIndexViewModel
+@{
+    ViewData["Title"] = "Borrow Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Borrow Requests</h3>
+</div>
+
+<form method="get" class="card p-3 border-0 shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                @foreach (var status in Enum.GetNames(typeof(BorrowStatus)))
+                {
+                    <option value="@status" selected="@(Model.StatusFilter == status)">@status</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table app-table mb-0">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Status</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model.Records)
+                {
+                    <tr>
+                        <td>@record.Book?.Title</td>
+                        <td>@record.User?.FirstName @record.User?.LastName</td>
+                        <td><span class="status-pill status-@record.Status.ToString().ToLower()">@record.Status</span></td>
+                        <td>@record.BorrowDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        <td class="@(record.Status == BorrowStatus.Overdue ? "text-danger fw-bold" : "")">@record.DueDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        <td>@(record.ReturnDate?.ToLocalTime().ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @if (record.Status == BorrowStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@record.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-primary">Approve</button>
+                                    </form>
+                                }
+                                @if (record.Status == BorrowStatus.Borrowed || record.Status == BorrowStatus.Overdue)
+                                {
+                                    <form asp-action="MarkReturned" asp-route-id="@record.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-success">Mark Returned</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

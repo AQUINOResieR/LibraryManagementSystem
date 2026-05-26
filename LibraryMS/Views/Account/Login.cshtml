@@ -1,0 +1,137 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-card">
+    <h3 class="mb-3">Sign in to LibraryMS</h3>
+    <form asp-action="Login" method="post" id="loginForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none mb-3" id="loginSummary" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" type="password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+
+    <p class="text-muted mt-3 mb-0">No account? <a asp-action="Register">Register here</a>.</p>
+</div>
+
+<partial name="_OtpModal" />
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+    <script>
+        (function () {
+            var form = document.getElementById('loginForm');
+            var summary = document.getElementById('loginSummary');
+            var antiForgeryInput = form.querySelector('input[name="__RequestVerificationToken"]');
+
+            function setSummaryMessage(message) {
+                if (!summary) {
+                    return;
+                }
+
+                if (!message) {
+                    summary.textContent = '';
+                    summary.classList.add('d-none');
+                    return;
+                }
+
+                summary.innerHTML = '<strong>Sign-in failed.</strong> ' + message;
+                summary.classList.remove('d-none');
+            }
+
+            async function postForm(url, formData) {
+                var response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                var contentType = response.headers.get('content-type') || '';
+                if (contentType.indexOf('application/json') === -1) {
+                    var fallbackText = await response.text();
+                    throw new Error(fallbackText || 'Unable to complete sign-in.');
+                }
+
+                return response.json();
+            }
+
+            async function verifyOtp(code) {
+                var data = new FormData();
+                data.append('Code', code);
+                data.append('__RequestVerificationToken', antiForgeryInput.value);
+
+                var result = await postForm('@Url.Action("VerifyOtp", "Account")', data);
+                if (!result.success) {
+                    window.LibraryOtpModal.setError(result.message || 'Unable to verify code.');
+
+                    if (result.expired) {
+                        window.LibraryOtpModal.disableVerify(true);
+                        window.LibraryOtpModal.setStatus('Code expired. Click Resend.');
+                    }
+
+                    return;
+                }
+
+                window.location.href = result.redirectUrl;
+            }
+
+            async function resendOtp() {
+                var data = new FormData();
+                data.append('__RequestVerificationToken', antiForgeryInput.value);
+
+                var result = await postForm('@Url.Action("ResendOtp", "Account")', data);
+                if (!result.success) {
+                    window.LibraryOtpModal.setError(result.message || 'Unable to resend code.');
+                    return;
+                }
+
+                window.LibraryOtpModal.updateCode(result.otpCode, result.expiresInSeconds);
+            }
+
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                setSummaryMessage('');
+
+                try {
+                    var loginPayload = new FormData(form);
+                    var result = await postForm(form.action, loginPayload);
+
+                    if (!result.success) {
+                        setSummaryMessage(result.message || 'Login failed.');
+                        return;
+                    }
+
+                    window.LibraryOtpModal.open({
+                        otpCode: result.otpCode,
+                        expiresInSeconds: result.expiresInSeconds,
+                        onVerify: verifyOtp,
+                        onResend: resendOtp
+                    });
+                } catch (error) {
+                    setSummaryMessage(error && error.message ? error.message : 'Login failed.');
+                }
+            });
+        })();
+    </script>
+}

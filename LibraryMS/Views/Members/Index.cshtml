@@ -1,0 +1,59 @@
+@model List<MemberListItemViewModel>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Members</h3>
+    <a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-speedometer2"></i> Dashboard &gt; Home
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table app-table mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Active Loans</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model)
+                {
+                    <tr>
+                        <td>@member.FullName</td>
+                        <td>@member.Email</td>
+                        <td><span class="role-badge">@member.Role</span></td>
+                        <td>@member.ActiveLoans</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@member.UserId" class="btn btn-sm btn-outline-primary">View</a>
+                                @if (member.Role != "Admin")
+                                {
+                                    <form asp-action="ToggleRole" asp-route-id="@member.UserId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                            @(member.Role == "Member" ? "Promote to Librarian" : "Make Member")
+                                        </button>
+                                    </form>
+                                }
+                                @if (member.CanDelete)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@member.UserId" method="post" class="d-inline delete-form">
+                                        @Html.AntiForgeryToken()
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-delete" data-delete-text="Delete @member.FullName? This cannot be undone.">Delete</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

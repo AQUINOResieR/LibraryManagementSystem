@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LibraryMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/LibraryMS.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <a asp-controller="Home" asp-action="Index" class="brand-link">
+                    <i class="bi bi-book-half"></i>
+                    <span>LibraryMS</span>
+                </a>
+                <button class="btn btn-sm d-md-none" type="button" id="sidebarCloseBtn">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a asp-controller="Home" asp-action="Dashboard" class="sidebar-link">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a asp-controller="Books" asp-action="Index" class="sidebar-link">
+                    <i class="bi bi-journal-bookmark"></i> Books
+                </a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                {
+                    <a asp-controller="Borrows" asp-action="Index" class="sidebar-link">
+                        <i class="bi bi-arrow-left-right"></i> Borrow Requests
+                    </a>
+                }
+
+                @if (User.IsInRole("Member"))
+                {
+                    <a asp-controller="Borrows" asp-action="MyBorrows" class="sidebar-link">
+                        <i class="bi bi-clock-history"></i> My Loans
+                    </a>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Members" asp-action="Index" class="sidebar-link">
+                        <i class="bi bi-people"></i> Members
+                    </a>
+                }
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="ManageProfile" class="sidebar-link">
+                        <i class="bi bi-person-circle"></i> Profile
+                    </a>
+                    <a asp-controller="Account" asp-action="SecuritySettings" class="sidebar-link">
+                        <i class="bi bi-shield-lock"></i> Security
+                    </a>
+                }
+            </nav>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="btn btn-outline-primary d-md-none" type="button" id="sidebarOpenBtn">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-right ms-auto">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="role-badge">
+                            @(User.IsInRole("Admin") ? "Admin" : User.IsInRole("Librarian") ? "Librarian" : "Member")
+                        </span>
+                        <div class="avatar-chip">
+                            @{ var displayName = User.Identity?.Name ?? "U"; var initial = string.IsNullOrWhiteSpace(displayName) ? "U" : displayName.Substring(0, 1).ToUpper(); }
+                            @initial
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-danger" type="submit">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-primary">Login</a>
+                    }
+                </div>
+            </header>
+
+            <main class="app-content container-fluid py-4">
+                @await Html.PartialAsync("_Toast")
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_ConfirmDelete")
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

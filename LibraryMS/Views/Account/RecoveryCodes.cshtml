@@ -1,0 +1,24 @@
+@model RecoveryCodesViewModel
+@{
+    ViewData["Title"] = "Recovery Codes";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <h4 class="mb-2">Recovery Codes</h4>
+        <div class="alert alert-warning">
+            Save these recovery codes in a safe place. They will not be shown again.
+        </div>
+
+        <div class="row g-2 mb-3">
+            @foreach (var code in Model.RecoveryCodes)
+            {
+                <div class="col-md-3 col-6">
+                    <div class="bg-light border rounded p-2 text-center"><code>@code</code></div>
+                </div>
+            }
+        </div>
+
+        <a asp-action="SecuritySettings" class="btn btn-primary">Continue</a>
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+{
+    <div class="row g-3 mb-4">
+        <partial name="_StatCard" model='("Total Books", Model.TotalBooks.ToString(), "bi-journals", "card-navy")' />
+        <partial name="_StatCard" model='("Available Copies", Model.AvailableBooks.ToString(), "bi-book-half", "card-blue")' />
+        <partial name="_StatCard" model='("Active Borrows", Model.ActiveBorrows.ToString(), "bi-arrow-left-right", "card-slate")' />
+        <partial name="_StatCard" model='("Overdue", Model.OverdueBooks.ToString(), "bi-exclamation-triangle", "card-red")' />
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Activity</h5>
+            <a asp-controller="Borrows" asp-action="Index" class="btn btn-sm btn-outline-primary">View all borrows</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table app-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.RecentBorrows)
+                    {
+                        <tr>
+                            <td>@record.Book?.Title</td>
+                            <td>@record.User?.FirstName @record.User?.LastName</td>
+                            <td><span class="status-pill status-@record.Status.ToString().ToLower()">@record.Status</span></td>
+                            <td>@record.DueDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">My Loans</h3>
+        <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Browse Books</a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-0">
+            <h5 class="mb-0">Current Loans</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table app-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.MyActiveBorrows.Any())
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-4">No active loans.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var record in Model.MyActiveBorrows)
+                        {
+                            <tr>
+                                <td>@record.Book?.Title</td>
+                                <td><span class="status-pill status-@record.Status.ToString().ToLower()">@record.Status</span></td>
+                                <td class="@(record.Status == BorrowStatus.Overdue ? "text-danger fw-bold" : "")">@record.DueDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0"><h5 class="mb-0">History</h5></div>
+        <div class="table-responsive">
+            <table class="table app-table mb-0">
+                <thead>
+                    <tr><th>Book</th><th>Status</th><th>Borrowed</th><th>Returned</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.MyBorrowHistory)
+                    {
+                        <tr>
+                            <td>@record.Book?.Title</td>
+                            <td><span class="status-pill status-@record.Status.ToString().ToLower()">@record.Status</span></td>
+                            <td>@record.BorrowDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                            <td>@(record.ReturnDate?.ToLocalTime().ToString("yyyy-MM-dd") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,83 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-card auth-card-wide">
+    <h3 class="mb-3">Create your account</h3>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" id="registerPassword" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+                
+                <!-- Password Strength Meter -->
+                <div class="password-strength-meter">
+                    <div class="strength-bar">
+                        <div class="strength-bar-fill" id="registerStrengthBar"></div>
+                    </div>
+                    <div class="strength-level" id="registerStrengthLevel">Password strength: Weak</div>
+                    
+                    <!-- Password Requirements Checklist -->
+                    <ul class="password-checklist">
+                        <li class="checklist-item" id="req-length">
+                            <span class="checklist-icon">✓</span>
+                            <span>8+ characters</span>
+                        </li>
+                        <li class="checklist-item" id="req-upper">
+                            <span class="checklist-icon">✓</span>
+                            <span>1 uppercase (A–Z)</span>
+                        </li>
+                        <li class="checklist-item" id="req-lower">
+                            <span class="checklist-icon">✓</span>
+                            <span>1 lowercase (a–z)</span>
+                        </li>
+                        <li class="checklist-item" id="req-digit">
+                            <span class="checklist-icon">✓</span>
+                            <span>1 digit (0–9)</span>
+                        </li>
+                        <li class="checklist-item" id="req-special">
+                            <span class="checklist-icon">✓</span>
+                            <span>1 special char</span>
+                        </li>
+                        <li class="checklist-item" id="req-consecutive">
+                            <span class="checklist-icon">✓</span>
+                            <span>No 3+ identical</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3 w-100">Register</button>
+    </form>
+
+    <p class="text-muted mt-3 mb-0">Already have an account? <a asp-action="Login">Sign in</a>.</p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

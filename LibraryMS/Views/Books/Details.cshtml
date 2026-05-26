@@ -1,0 +1,79 @@
+@model BookDetailsViewModel
+@{
+    ViewData["Title"] = "Book Details";
+    var coverPath = string.IsNullOrWhiteSpace(Model.Book.CoverImageUrl) ? "/uploads/books/placeholder-book.svg" : Model.Book.CoverImageUrl;
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="book-cover-detail">
+                    <img src="@coverPath" alt="@Model.Book.Title" class="img-fluid" />
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h3>@Model.Book.Title</h3>
+                <p class="text-muted mb-3">by @Model.Book.Author</p>
+
+                <div class="rating-summary mb-3">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        <i class="bi @(i <= Math.Round(Model.AverageRating, MidpointRounding.AwayFromZero) ? "bi-star-fill" : "bi-star") text-warning"></i>
+                    }
+                    <span class="ms-2">@(Model.RatingCount > 0 ? $"{Model.AverageRating:F1} average from {Model.RatingCount} ratings" : "No ratings yet")</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4"><strong>ISBN:</strong> @(Model.Book.ISBN ?? "-")</div>
+                    <div class="col-md-4"><strong>Genre:</strong> @Model.Book.Genre</div>
+                    <div class="col-md-4"><strong>Year:</strong> @(Model.Book.Year?.ToString() ?? "-")</div>
+                    <div class="col-md-4"><strong>Publisher:</strong> @(Model.Book.Publisher ?? "-")</div>
+                    <div class="col-md-4"><strong>Total:</strong> @Model.Book.TotalCopies</div>
+                    <div class="col-md-4"><strong>Available:</strong> <span class="@(Model.Book.AvailableCopies > 0 ? "text-success" : "text-danger")">@Model.Book.AvailableCopies</span></div>
+                </div>
+
+                <p>@Model.Book.Description</p>
+
+                @if (Model.CanRate)
+                {
+                    <div class="rating-widget-wrap mb-3">
+                        <h6 class="mb-2">Rate this book</h6>
+                        <form asp-action="Rate" asp-route-id="@Model.Book.Id" method="post" class="rating-widget" data-current-rating="@Model.CurrentUserRating">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ratingValue" class="rating-input" value="@(Model.CurrentUserRating ?? 0)" />
+                            <div class="rating-stars" aria-label="Book rating">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <button type="button" class="rating-star @(Model.CurrentUserRating.HasValue && i <= Model.CurrentUserRating.Value ? "selected" : "")" data-rating="@i" aria-label="Rate @i stars">
+                                        <i class="bi bi-star-fill"></i>
+                                    </button>
+                                }
+                            </div>
+                            <small class="text-muted d-block mt-2">Click a star to save or update your rating.</small>
+                        </form>
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <div class="alert alert-light border">Sign in as a member to rate this book.</div>
+                }
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+                    @if (User.IsInRole("Member") && Model.Book.AvailableCopies > 0)
+                    {
+                        <form asp-action="RequestBorrow" asp-route-id="@Model.Book.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary">Request Borrow</button>
+                        </form>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Book.Id" class="btn btn-outline-primary">Edit</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

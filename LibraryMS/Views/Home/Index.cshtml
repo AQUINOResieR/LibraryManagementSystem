@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Welcome";
+}
+
+<div class="hero-card">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+            <p class="text-uppercase hero-kicker">Library Management System</p>
+            <h1 class="hero-title">Organize books, members, and borrows in one clean dashboard.</h1>
+            <p class="hero-subtitle">Use role-based access for Admin, Librarian, and Member with secure two-factor authentication.</p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">Sign In</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">Create Account</a>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-light btn-lg">Browse Books</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="hero-stat-grid">
+                <div class="hero-mini-card"><i class="bi bi-journal-bookmark"></i> Book Catalog</div>
+                <div class="hero-mini-card"><i class="bi bi-arrow-left-right"></i> Borrow Tracking</div>
+                <div class="hero-mini-card"><i class="bi bi-shield-lock"></i> Local 2FA Security</div>
+            </div>
+        </div>
+    </div>
+</div>
